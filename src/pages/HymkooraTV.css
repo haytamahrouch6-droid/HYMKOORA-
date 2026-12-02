@@ -1,0 +1,438 @@
+.hymtv {
+  padding: 4px 0 24px;
+  color: #ffffff;
+  font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+}
+
+.hymtv-hero {
+  padding: 42px 24px;
+  text-align: center;
+  border: 1px solid #164dba;
+  border-radius: 20px;
+  background: radial-gradient(circle at top, #123b85, #05080f 70%);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+}
+
+.hymtv-tag {
+  color: #55a2ff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+}
+
+.hymtv-hero h1 {
+  margin: 12px 0 8px;
+  font-family: var(--font-display, system-ui, sans-serif);
+  font-size: clamp(34px, 6vw, 62px);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+
+.hymtv-hero h1 span {
+  color: #00a3ff;
+}
+
+.hymtv-hero p {
+  color: #cbd7ed;
+  font-size: 16px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.hymtv-live-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  color: #dceaff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.hymtv-quick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.hymtv-quick-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.hymtv-tab-btn {
+  min-height: 38px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  border: 1px solid #263957;
+  background: #0a1222;
+  color: #cbd7ed;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.hymtv-tab-btn:hover {
+  border-color: #00a3ff;
+  color: #ffffff;
+}
+
+.hymtv-tab-btn.is-active {
+  background: #0066ff;
+  border-color: #00a3ff;
+  color: #ffffff;
+}
+
+.hymtv-filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr auto;
+  gap: 10px;
+  margin: 18px 0;
+}
+
+.hymtv-filters input,
+.hymtv-filters select,
+.hymtv-filters button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 13px;
+  border: 1px solid #263957;
+  border-radius: 10px;
+  background: #0a1222;
+  color: #ffffff;
+  font-size: 13px;
+}
+
+.hymtv-filters input:focus,
+.hymtv-filters select:focus {
+  outline: none;
+  border-color: #00a3ff;
+}
+
+.hymtv-filters button {
+  cursor: pointer;
+  border-color: #00a3ff;
+  background: #0066ff;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
+}
+
+.hymtv-filters button:hover {
+  background: #00a3ff;
+}
+
+.hymtv-source-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid #1d2c4a;
+  border-radius: 12px;
+  background: #0a1222;
+  font-size: 12px;
+  color: #cbd7ed;
+}
+
+.hymtv-source-banner strong {
+  color: #00a3ff;
+}
+
+.hymtv-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 15px;
+  margin: 26px 0 16px;
+}
+
+.hymtv-heading h2 {
+  margin: 6px 0 0;
+  font-family: var(--font-display, system-ui, sans-serif);
+  font-size: 24px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.hymtv-count {
+  color: #9db5d8;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hymtv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+  gap: 16px;
+}
+
+.hymtv-card {
+  padding: 18px;
+  border: 1px solid #1b355c;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #0d172a, #070d19);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: border-color 0.15s ease;
+}
+
+.hymtv-card:hover {
+  border-color: #00a3ff;
+}
+
+.hymtv-card-top,
+.hymtv-date {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  color: #9db5d8;
+  font-size: 12px;
+}
+
+.hymtv-card-top span:first-child {
+  color: #60aaff;
+  font-weight: 700;
+}
+
+.hymtv-demo-notice {
+  margin-top: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #f5c451;
+}
+
+.hymtv-teams {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 82px;
+  padding: 12px 0;
+  text-align: center;
+}
+
+.hymtv-team-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.hymtv-teams h3 {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+.hymtv-vs {
+  color: #00a3ff;
+  font-size: 13px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.hymtv-date {
+  padding: 11px 0;
+  border-top: 1px solid #1d2c4a;
+  border-bottom: 1px solid #1d2c4a;
+  font-variant-numeric: tabular-nums;
+}
+
+.hymtv-channel-title {
+  margin: 14px 0 8px;
+  color: #8ca7cd;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.hymtv-channel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 7px;
+  padding: 11px 13px;
+  border: 1px solid #2459a9;
+  border-radius: 9px;
+  background: #0d2344;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.hymtv-channel:hover {
+  background: #0066ff;
+  border-color: #00a3ff;
+}
+
+.hymtv-disclaimer {
+  margin: 12px 0 0;
+  color: #91a4c1;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.hymtv-empty,
+.hymtv-note {
+  margin-top: 22px;
+  padding: 20px;
+  border: 1px solid #1d2c4a;
+  border-radius: 14px;
+  background: #0a1222;
+  color: #cbd7ed;
+}
+
+.hymtv-empty h3 {
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.hymtv-note strong {
+  color: #55a2ff;
+}
+
+.hymtv-note p {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.hymtv-platforms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.hymtv-platform-card {
+  padding: 14px;
+  border: 1px solid #1d2c4a;
+  border-radius: 12px;
+  background: #05080f;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hymtv-platform-card a {
+  color: #00a3ff;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.hymtv-platform-card a:hover {
+  text-decoration: underline;
+}
+
+/* Light mode harmony */
+html.light .hymtv {
+  color: #0f172a;
+}
+
+html.light .hymtv-hero h1,
+html.light .hymtv-hero p,
+html.light .hymtv-live-label {
+  color: #ffffff !important;
+}
+
+html.light .hymtv-heading h2,
+html.light .hymtv-teams h3,
+html.light .hymtv-empty h3 {
+  color: #0f172a;
+}
+
+html.light .hymtv-card {
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+
+html.light .hymtv-card-top,
+html.light .hymtv-date,
+html.light .hymtv-disclaimer,
+html.light .hymtv-count {
+  color: #475569;
+}
+
+html.light .hymtv-filters input,
+html.light .hymtv-filters select {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+html.light .hymtv-source-banner,
+html.light .hymtv-empty,
+html.light .hymtv-note,
+html.light .hymtv-tab-btn {
+  background: #ffffff;
+  color: #334155;
+  border-color: #cbd5e1;
+}
+
+html.light .hymtv-tab-btn.is-active {
+  background: #0066ff;
+  color: #ffffff;
+  border-color: #0066ff;
+}
+
+html.light .hymtv-platform-card {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+@media (max-width: 900px) {
+  .hymtv-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .hymtv-filters input:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .hymtv {
+    padding: 0 0 20px;
+  }
+
+  .hymtv-hero {
+    padding: 30px 14px;
+  }
+
+  .hymtv-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .hymtv-filters input:first-child {
+    grid-column: auto;
+  }
+
+  .hymtv-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "HYMKOORA",
+  "description": "LA CASA DEL FÚTBOL MUNDIAL. HYMKOORA – TODO EL FÚTBOL MUNDIAL EN UN SOLO LUGAR. Resultados en directo, calendarios, clasificaciones, jugadores, estadísticas y HYMKOORA TV.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,272 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
+    --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --hym-electric: #0066ff;
+    --hym-electric-bright: #00a3ff;
+    --hym-gold: #f5c451;
+    --hym-black: #05080f;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    color-scheme: dark;
+    background-color: #05080f;
+    color: #f8fafc;
+  }
+
+  html.light {
+    color-scheme: light;
+    background-color: #f1f5f9;
+    color: #0f172a;
+  }
+
+  html.light body {
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  h1, h2 {
+    text-wrap: balance;
+  }
+
+  .font-mono,
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* HYMKOORA Royal Electric Blue + Gold Luminous Effects */
+@keyframes hymLightSweep {
+  0%, 100% {
+    opacity: 0.45;
+    transform: translateX(-6%);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translateX(6%);
+  }
+}
+
+.hym-royal-hero,
+.hym-hero-panel {
+  box-shadow:
+    0 18px 46px rgba(0, 0, 0, 0.65),
+    0 0 28px rgba(0, 102, 255, 0.2),
+    inset 0 1px 0 rgba(245, 196, 81, 0.35);
+}
+
+.hym-electric-glow {
+  box-shadow: 0 0 22px rgba(0, 163, 255, 0.25);
+}
+
+.hym-gold-glow {
+  box-shadow: 0 0 20px rgba(245, 196, 81, 0.2);
+}
+
+.hym-gold-accent {
+  color: #f5c451;
+}
+
+.hym-light-sweep {
+  animation: hymLightSweep 9s ease-in-out infinite;
+}
+
+/* Harmonized Light Theme (Crisp White, Royal Blue, Black & Accessible Gold) */
+html.light .bg-\[\#05080f\],
+html.light .bg-\[\#090d18\],
+html.light .bg-\[\#090d18\]\/70 {
+  background-color: #f1f5f9 !important;
+}
+
+html.light .bg-\[\#0a1222\],
+html.light .bg-\[\#0a1222\]\/95,
+html.light .bg-\[\#0b1220\],
+html.light .bg-\[\#0e1625\],
+html.light .bg-\[\#0d172a\] {
+  background-color: #e8eef7 !important;
+}
+
+html.light .bg-\[\#101a2b\],
+html.light .bg-\[\#101a2b\]\/95,
+html.light .bg-\[\#101a2b\]\/90,
+html.light .bg-\[\#101a2b\]\/60 {
+  background-color: #ffffff !important;
+}
+
+html.light .bg-\[\#141e30\],
+html.light .bg-\[\#182338\],
+html.light .bg-\[\#1b293e\],
+html.light .bg-\[\#101c33\],
+html.light .bg-\[\#0e192f\] {
+  background-color: #f8fafc !important;
+}
+
+html.light .hover\:bg-\[\#182338\]:hover,
+html.light .hover\:bg-\[\#1b293e\]:hover,
+html.light .hover\:bg-\[\#1f2d47\]:hover,
+html.light .hover\:bg-\[\#1f2e47\]:hover,
+html.light .hover\:bg-\[\#101c33\]:hover {
+  background-color: #e2e8f0 !important;
+}
+
+html.light .border-\[\#29374c\],
+html.light .border-\[\#35445a\],
+html.light .border-\[\#344056\],
+html.light .border-\[\#1b293e\],
+html.light .border-\[\#1b2c4a\],
+html.light .border-\[\#1d2c4a\],
+html.light .border-\[\#1f3154\] {
+  border-color: #cbd5e1 !important;
+}
+
+html.light .text-white {
+  color: #0f172a !important;
+}
+
+/* Keep crisp white & gold text inside dark-electric hero banners */
+html.light .hym-royal-hero,
+html.light .hym-hero-panel,
+html.light .hym-electric-surface {
+  background-color: #05080f !important;
+}
+
+html.light .hym-royal-hero .text-white,
+html.light .hym-royal-hero h1,
+html.light .hym-royal-hero h2,
+html.light .hym-royal-hero p,
+html.light .hym-hero-panel .text-white,
+html.light .hym-hero-panel h1,
+html.light .hym-hero-panel h2,
+html.light .hym-hero-panel p,
+html.light .hym-electric-surface .text-white,
+html.light .hym-electric-surface h1,
+html.light .hym-electric-surface h2,
+html.light .hym-electric-surface p.text-slate-200,
+html.light .hym-electric-surface span.text-slate-300 {
+  color: #ffffff !important;
+}
+
+html.light .hym-royal-hero .text-\[\#f5c451\],
+html.light .hym-hero-panel .text-\[\#f5c451\],
+html.light .hym-electric-surface .text-\[\#f5c451\] {
+  color: #f5c451 !important;
+}
+
+html.light .text-slate-100,
+html.light .text-slate-200 {
+  color: #1e293b !important;
+}
+
+html.light .text-slate-300 {
+  color: #334155 !important;
+}
+
+html.light .text-slate-400,
+html.light .text-slate-500 {
+  color: #475569 !important;
+}
+
+html.light .text-\[\#f5c451\] {
+  color: #a16207 !important;
+}
+
+html.light .bg-\[\#f5c451\] {
+  background-color: #f5c451 !important;
+  color: #05080f !important;
+}
+
+html.light .bg-\[\#0066ff\] .text-white,
+html.light .bg-\[\#0066ff\] span {
+  color: #ffffff !important;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #05080f;
+}
+
+html.light ::-webkit-scrollbar-track {
+  background: #e2e8f0;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1b2c4a;
+  border-radius: 3px;
+}
+
+html.light ::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #0066ff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Global Settings Customization: Animations Toggle */
+html.hym-no-animations *,
+html.hym-no-animations *::before,
+html.hym-no-animations *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Global Settings Customization: Compact Layout Density */
+html.hym-density-compact main {
+  padding-top: 0.65rem;
+  padding-bottom: 4.5rem;
+}
+
+html.hym-density-compact .space-y-6 > :not(:first-child) {
+  margin-top: 1rem;
+}
+
+html.hym-density-compact .space-y-5 > :not(:first-child) {
+  margin-top: 0.85rem;
+}
+
+/* Global Settings Customization: Electric Blue / Pure Black / Crisp White Accent Tuning */
+html[data-hym-accent="black-contrast"]:not(.light) body,
+html[data-hym-accent="black-contrast"]:not(.light) .bg-\[\#05080f\] {
+  background-color: #000000 !important;
+}
+
+html[data-hym-accent="black-contrast"]:not(.light) .bg-\[\#0a1222\] {
+  background-color: #070b14 !important;
+}
+
+html[data-hym-accent="ice-white"]:not(.light) .hym-hero-panel,
+html[data-hym-accent="ice-white"]:not(.light) .hym-royal-hero {
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.6),
+    0 0 24px rgba(0, 163, 255, 0.22);
+}
+
+html[data-hym-accent="ice-white"].light .border-\[\#1d2c4a\],
+html[data-hym-accent="ice-white"].light .border-\[\#29374c\] {
+  border-color: #93c5fd !important;
+}

@@ -1,0 +1,841 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Cuenta de usuario de HYMKOORA con perfil de acceso, favoritos sincronizados, PIN y preferencias de notificaciones.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "ID único de Firebase Auth perteneciente al propietario.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Nombre visible del usuario.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Nombre y apellidos completos del usuario.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "username": {
+          "type": "string",
+          "description": "Nombre de usuario único o identificador legible (@usuario).",
+          "minLength": 3,
+          "maxLength": 30,
+          "pattern": "^[a-zA-Z0-9._-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Correo electrónico del usuario.",
+          "maxLength": 180
+        },
+        "emailVerifiedCode": {
+          "type": "boolean",
+          "description": "Indica si la cuenta fue activada mediante el código de verificación de 6 dígitos enviado por correo."
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "URL del avatar de perfil.",
+          "maxLength": 500
+        },
+        "provider": {
+          "type": "string",
+          "description": "Proveedor de autenticación utilizado.",
+          "enum": ["google.com", "facebook.com", "password", "other"],
+          "maxLength": 32
+        },
+        "favoriteMatchIds": {
+          "type": "array",
+          "description": "Lista acotada de IDs numéricos de partidos marcados como favoritos (máx. 150)."
+        },
+        "favoriteTeamIds": {
+          "type": "array",
+          "description": "Lista acotada de IDs numéricos de clubes y selecciones favoritos (máx. 150)."
+        },
+        "favoriteLeagueIds": {
+          "type": "array",
+          "description": "Lista acotada de IDs numéricos de competiciones favoritas (máx. 100)."
+        },
+        "favoritePlayerIds": {
+          "type": "array",
+          "description": "Lista acotada de IDs numéricos de futbolistas seguidos (máx. 150)."
+        },
+        "favoritePlayerNames": {
+          "type": "array",
+          "description": "Lista acotada de nombres de futbolistas seguidos para alertas directas (máx. 150)."
+        },
+        "notificationPrefs": {
+          "type": "object",
+          "description": "Preferencias granulares de alertas en directo (preMatch15, kickoff, goals, varAlerts, halftime, secondHalf, yellowCards, redCards, postponedAlerts, minuteUpdates, important, fulltime, leagueAlerts, lineups, newsAlerts, sound, push)."
+        },
+        "appSettings": {
+          "type": "object",
+          "description": "Configuración global sincronizada del usuario en HYMKOORA (idioma, región, formato de fecha/hora, zona horaria personalizada, apariencia, preferencias de fútbol, HYMKOORA TV, privacidad, cookies, ahorro de datos y rendimiento)."
+        },
+        "pinEnabled": {
+          "type": "boolean",
+          "description": "Indica si el usuario activó su PIN personal HYMKOORA."
+        },
+        "pinHash": {
+          "type": "string",
+          "description": "Hash SHA-256 hexadecimal con sal del PIN personal HYMKOORA.",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "pinSalt": {
+          "type": "string",
+          "description": "Sal aleatoria hexadecimal asociada al PIN personal HYMKOORA.",
+          "minLength": 16,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Fecha de creación asignada por el servidor."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Última actualización asignada por el servidor."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "provider",
+        "favoriteMatchIds",
+        "favoriteTeamIds",
+        "favoriteLeagueIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Registro de usuarios con permisos de administración en HYMKOORA.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 180
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "grantedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "grantedBy", "createdAt"]
+    },
+    "NewsArticle": {
+      "title": "NewsArticle",
+      "description": "Noticia editorial deportiva publicada desde el panel de administración HYMKOORA.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+        },
+        "content": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 4000
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "LaLiga",
+            "Champions",
+            "Fichajes",
+            "Internacional",
+            "Análisis",
+            "Mercado de transferencias",
+            "Clubes",
+            "Selecciones",
+            "Marruecos",
+            "Comunicados oficiales",
+            "Fútbol femenino"
+          ],
+          "maxLength": 32
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "authorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "summary",
+        "content",
+        "category",
+        "authorName",
+        "authorUid",
+        "published",
+        "featured",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ManagedTeam": {
+      "title": "ManagedTeam",
+      "description": "Equipo destacado o administrado en el panel de HYMKOORA.",
+      "type": "object",
+      "properties": {
+        "teamId": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "shortCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 10
+        },
+        "country": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "leagueName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "logoUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "publicVisible": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "teamId",
+        "name",
+        "shortCode",
+        "country",
+        "leagueName",
+        "featured",
+        "publicVisible",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ManagedLeague": {
+      "title": "ManagedLeague",
+      "description": "Competición configurada desde el panel de administración.",
+      "type": "object",
+      "properties": {
+        "leagueId": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "country": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "priority": {
+          "type": "integer"
+        },
+        "logoUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "publicVisible": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "leagueId",
+        "name",
+        "country",
+        "priority",
+        "featured",
+        "publicVisible",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Configuración de anuncios y contenido destacado de HYMKOORA.",
+      "type": "object",
+      "properties": {
+        "docId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "bannerTitle": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "bannerMessage": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "bannerActive": {
+          "type": "boolean"
+        },
+        "spotlightText": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "publicVisible": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "docId",
+        "bannerTitle",
+        "bannerMessage",
+        "bannerActive",
+        "spotlightText",
+        "publicVisible",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PushDeviceSubscription": {
+      "title": "PushDeviceSubscription",
+      "description": "Registro privado de dispositivo Push / FCM vinculado a la cuenta de un aficionado.",
+      "type": "object",
+      "properties": {
+        "deviceId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["android", "ios", "desktop", "other"],
+          "maxLength": 16
+        },
+        "fcmToken": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "endpoint": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["deviceId", "uid", "platform", "enabled", "createdAt", "updatedAt"]
+    },
+    "CustomTournament": {
+      "title": "CustomTournament",
+      "description": "Torneo personalizado administrado en HYMKOORA con equipos participantes y visibilidad pública para la calculadora de tabla.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "country": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "season": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "teamNames": {
+          "type": "array",
+          "description": "Lista acotada de nombres de equipos participantes (entre 2 y 24 equipos)."
+        },
+        "publicVisible": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "country",
+        "season",
+        "teamNames",
+        "publicVisible",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomTournamentMatch": {
+      "title": "CustomTournamentMatch",
+      "description": "Partido y marcador de un torneo personalizado para recalcular puntos, goles y diferencia de goles.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tournamentId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "matchday": {
+          "type": "integer"
+        },
+        "homeTeam": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "awayTeam": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "homeGoals": {
+          "type": "integer"
+        },
+        "awayGoals": {
+          "type": "integer"
+        },
+        "played": {
+          "type": "boolean"
+        },
+        "publicVisible": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "tournamentId",
+        "matchday",
+        "homeTeam",
+        "awayTeam",
+        "homeGoals",
+        "awayGoals",
+        "played",
+        "publicVisible",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedSimulation": {
+      "title": "SavedSimulation",
+      "description": "Simulación de tabla guardada de forma privada en la cuenta de un usuario de HYMKOORA.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "teamNames": {
+          "type": "array",
+          "description": "Lista acotada de equipos participantes (2 a 24)."
+        },
+        "tieBreakerMode": {
+          "type": "string",
+          "enum": ["standard", "head_to_head"],
+          "maxLength": 24
+        },
+        "matchesCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "uid",
+        "title",
+        "teamNames",
+        "tieBreakerMode",
+        "matchesCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedSimulationMatch": {
+      "title": "SavedSimulationMatch",
+      "description": "Partido y marcador guardado dentro de una simulación personal en Firestore.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tableId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "matchday": {
+          "type": "integer"
+        },
+        "homeTeam": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "awayTeam": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "homeGoals": {
+          "type": "integer"
+        },
+        "awayGoals": {
+          "type": "integer"
+        },
+        "played": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "tableId",
+        "uid",
+        "matchday",
+        "homeTeam",
+        "awayTeam",
+        "homeGoals",
+        "awayGoals",
+        "played",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CommunityPost": {
+      "title": "CommunityPost",
+      "description": "Publicación del muro de aficionados en la sección Comunidad HYMKOORA.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "authorPhoto": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "topic": {
+          "type": "string",
+          "enum": ["Debate", "Partido", "Fichajes", "Táctica", "Comunidad"],
+          "maxLength": 32
+        },
+        "matchLabel": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 800
+        },
+        "publicVisible": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "uid",
+        "authorName",
+        "topic",
+        "message",
+        "publicVisible",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Perfil privado, favoritos, preferencias de notificaciones y PIN de cada usuario autenticado."
+    },
+    "/users/{userId}/pushDevices/{deviceId}": {
+      "schema": {
+        "$ref": "#/entities/PushDeviceSubscription"
+      },
+      "description": "Dispositivos FCM / Web Push registrados por el usuario propietario."
+    },
+    "/users/{userId}/saved_tables/{tableId}": {
+      "schema": {
+        "$ref": "#/entities/SavedSimulation"
+      },
+      "description": "Tablas simuladas guardadas en la nube por el usuario propietario."
+    },
+    "/users/{userId}/saved_tables/{tableId}/matches/{matchId}": {
+      "schema": {
+        "$ref": "#/entities/SavedSimulationMatch"
+      },
+      "description": "Partidos asociados a una simulación guardada por el usuario propietario."
+    },
+    "/admins/{adminUid}": {
+      "schema": {
+        "$ref": "#/entities/AdminRole"
+      },
+      "description": "Lista de administradores autorizados."
+    },
+    "/news/{newsId}": {
+      "schema": {
+        "$ref": "#/entities/NewsArticle"
+      },
+      "description": "Noticias editoriales gestionadas desde el panel de administración."
+    },
+    "/admin_teams/{teamId}": {
+      "schema": {
+        "$ref": "#/entities/ManagedTeam"
+      },
+      "description": "Equipos destacados o configurados por administración."
+    },
+    "/admin_leagues/{leagueId}": {
+      "schema": {
+        "$ref": "#/entities/ManagedLeague"
+      },
+      "description": "Competiciones destacadas o priorizadas por administración."
+    },
+    "/site_content/{docId}": {
+      "schema": {
+        "$ref": "#/entities/SiteContent"
+      },
+      "description": "Mensajes globales y contenido editable desde el panel de administración."
+    },
+    "/custom_tournaments/{tournamentId}": {
+      "schema": {
+        "$ref": "#/entities/CustomTournament"
+      },
+      "description": "Torneos personalizados publicados o administrados desde el panel de HYMKOORA."
+    },
+    "/custom_tournaments/{tournamentId}/matches/{matchId}": {
+      "schema": {
+        "$ref": "#/entities/CustomTournamentMatch"
+      },
+      "description": "Partidos y goles registrados dentro de cada torneo personalizado."
+    },
+    "/community_posts/{postId}": {
+      "schema": {
+        "$ref": "#/entities/CommunityPost"
+      },
+      "description": "Comentarios y debates públicos de la comunidad de aficionados HYMKOORA."
+    }
+  }
+}

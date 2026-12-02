@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0066ff" />
+    <title>HYMKOORA — Sin conexión a Internet</title>
+    <style>
+      :root {
+        --bg-black: #05080f;
+        --card-black: #0b1220;
+        --electric-blue: #0066ff;
+        --electric-blue-bright: #00a3ff;
+        --white: #ffffff;
+        --muted: #b8c7e0;
+        --border: #1b2c4a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: radial-gradient(circle at top center, rgba(0, 102, 255, 0.22), transparent 55%),
+          var(--bg-black);
+        color: var(--white);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .card {
+        width: 100%;
+        max-width: 520px;
+        background: var(--card-black);
+        border: 1px solid var(--border);
+        border-top: 4px solid var(--electric-blue);
+        border-radius: 18px;
+        padding: 28px 24px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .logo-box {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: #05080f;
+        border: 1px solid var(--electric-blue);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+      .logo-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .brand-name {
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+      .brand-name span {
+        color: var(--electric-blue-bright);
+      }
+      .slogan {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: var(--electric-blue-bright);
+        text-transform: uppercase;
+      }
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(0, 102, 255, 0.16);
+        border: 1px solid rgba(0, 163, 255, 0.45);
+        color: var(--white);
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 14px;
+      }
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--electric-blue-bright);
+      }
+      .status-pill.online {
+        background: rgba(0, 102, 255, 0.35);
+        border-color: var(--white);
+      }
+      h1 {
+        margin: 0 0 10px;
+        font-size: 22px;
+        line-height: 1.25;
+      }
+      p {
+        margin: 0 0 14px;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.55;
+      }
+      .note {
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: rgba(5, 8, 15, 0.85);
+        border: 1px solid var(--border);
+        font-size: 12.5px;
+        color: #dbeafe;
+        margin-bottom: 20px;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .btn {
+        flex: 1 1 180px;
+        min-height: 44px;
+        padding: 10px 16px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid transparent;
+        transition: background 0.15s ease, transform 0.15s ease;
+      }
+      .btn-primary {
+        background: var(--electric-blue);
+        color: var(--white);
+      }
+      .btn-primary:hover {
+        background: var(--electric-blue-bright);
+      }
+      .btn-secondary {
+        background: transparent;
+        border-color: var(--border);
+        color: var(--white);
+      }
+      .btn-secondary:hover {
+        border-color: var(--electric-blue-bright);
+      }
+      .footer {
+        margin-top: 20px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+        font-size: 11.5px;
+        color: #8fa5c7;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="brand">
+        <div class="logo-box">
+          <img src="/pwa-192x192.png" alt="HYMKOORA" onerror="this.style.display='none'" />
+        </div>
+        <div>
+          <div class="brand-name">HYM<span>KOORA</span></div>
+          <div class="slogan">TODO EL FÚTBOL EN UN SOLO LUGAR</div>
+        </div>
+      </div>
+
+      <div id="conn-badge" class="status-pill" role="status">
+        <span class="status-dot"></span>
+        <span id="conn-text">SIN CONEXIÓN A INTERNET</span>
+      </div>
+
+      <h1>Modo sin conexión en Google Chrome</h1>
+      <p>
+        En este momento no tienes conexión a Internet. Puedes volver a la página principal para consultar los últimos partidos, resultados, ligas y equipos guardados en tu dispositivo.
+      </p>
+
+      <div class="note">
+        <strong>Aviso importante:</strong> mientras estés sin conexión, HYMKOORA no muestra marcadores en directo como si fueran actuales. Cuando vuelva Internet, los datos se sincronizarán automáticamente.
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" onclick="window.location.reload()">
+          Reintentar conexión
+        </button>
+        <a href="/" class="btn btn-secondary">
+          Ver datos guardados
+        </a>
+      </div>
+
+      <div class="footer">
+        <span>HYMKOORA PWA · Google Chrome</span>
+        <span id="sync-note">Esperando conexión...</span>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        var badge = document.getElementById('conn-badge');
+        var text = document.getElementById('conn-text');
+        var note = document.getElementById('sync-note');
+
+        function updateOnlineStatus() {
+          if (navigator.onLine) {
+            badge.classList.add('online');
+            text.textContent = 'ONLINE · CONEXIÓN RECUPERADA';
+            note.textContent = 'Sincronizando con HYMKOORA...';
+            setTimeout(function () {
+              window.location.href = '/';
+            }, 900);
+          } else {
+            badge.classList.remove('online');
+            text.textContent = 'SIN CONEXIÓN A INTERNET';
+            note.textContent = 'Esperando conexión...';
+          }
+        }
+
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+        updateOnlineStatus();
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,54 @@
+{
+  "id": "/",
+  "name": "HYMKOORA — Fútbol Mundial en Directo",
+  "short_name": "HYMKOORA",
+  "description": "HYMKOORA: partidos en directo, marcadores y minutos reales, clasificaciones 3-1-0, últimos 5 resultados, futbolistas y ligas de todo el mundo.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "lang": "es",
+  "theme_color": "#0066ff",
+  "background_color": "#05080f",
+  "categories": ["sports", "news"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Partidos de hoy",
+      "short_name": "Hoy",
+      "url": "/partidos-hoy",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Clasificaciones",
+      "short_name": "Tablas",
+      "url": "/clasificaciones",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Equipos",
+      "short_name": "Equipos",
+      "url": "/equipos",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

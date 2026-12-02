@@ -1,0 +1,1071 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Red de seguridad global: denegación total por defecto
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitivas globales endurecidas
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'haytam.ahrouch6@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isSignedIn()
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidIntList(arr, maxLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || arr[0] is int);
+    }
+
+    function isValidStringList(arr, maxLen, maxItemLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() >= 1 && arr[0].size() <= maxItemLen));
+    }
+
+    function isValidProvider(provider) {
+      return provider is string
+        && provider.size() <= 32
+        && provider in ['google.com', 'facebook.com', 'password', 'other'];
+    }
+
+    function isValidNotificationPrefs(prefs) {
+      return prefs is map
+        && prefs.keys().hasAll([
+          'kickoff',
+          'goals',
+          'halftime',
+          'important',
+          'fulltime',
+          'leagueAlerts',
+          'sound',
+          'push'
+        ])
+        && prefs.keys().hasOnly([
+          'preMatch15',
+          'kickoff',
+          'goals',
+          'varAlerts',
+          'halftime',
+          'secondHalf',
+          'yellowCards',
+          'redCards',
+          'postponedAlerts',
+          'minuteUpdates',
+          'important',
+          'fulltime',
+          'leagueAlerts',
+          'lineups',
+          'newsAlerts',
+          'sound',
+          'push'
+        ])
+        && (!('preMatch15' in prefs) || prefs.preMatch15 is bool)
+        && prefs.kickoff is bool
+        && prefs.goals is bool
+        && (!('varAlerts' in prefs) || prefs.varAlerts is bool)
+        && prefs.halftime is bool
+        && (!('secondHalf' in prefs) || prefs.secondHalf is bool)
+        && (!('yellowCards' in prefs) || prefs.yellowCards is bool)
+        && (!('redCards' in prefs) || prefs.redCards is bool)
+        && (!('postponedAlerts' in prefs) || prefs.postponedAlerts is bool)
+        && (!('minuteUpdates' in prefs) || prefs.minuteUpdates is bool)
+        && prefs.important is bool
+        && prefs.fulltime is bool
+        && prefs.leagueAlerts is bool
+        && (!('lineups' in prefs) || prefs.lineups is bool)
+        && (!('newsAlerts' in prefs) || prefs.newsAlerts is bool)
+        && prefs.sound is bool
+        && prefs.push is bool;
+    }
+
+    function isValidAppSettings(settings) {
+      return settings is map
+        && settings.keys().hasOnly([
+          'lang',
+          'zoneId',
+          'customTimeZone',
+          'timeFormat',
+          'dateFormat',
+          'theme',
+          'accentPreset',
+          'textSize',
+          'layoutDensity',
+          'animationsEnabled',
+          'footballScope',
+          'favoriteNationalTeamIds',
+          'tvCountryCode',
+          'favoriteTvChannels',
+          'favoriteTvPlatforms',
+          'cookieConsent',
+          'analyticsConsent',
+          'dataSaver',
+          'performanceMode'
+        ])
+        && (!('lang' in settings) || (settings.lang is string && settings.lang in ['es', 'en', 'fr', 'de', 'it', 'pt', 'ca', 'ar']))
+        && (!('zoneId' in settings) || (settings.zoneId is string && settings.zoneId.size() <= 80))
+        && (!('customTimeZone' in settings) || (settings.customTimeZone is string && settings.customTimeZone.size() <= 80))
+        && (!('timeFormat' in settings) || (settings.timeFormat is string && settings.timeFormat in ['24h', '12h']))
+        && (!('dateFormat' in settings) || (settings.dateFormat is string && settings.dateFormat in ['auto', 'dd/mm/yyyy', 'mm/dd/yyyy', 'yyyy-mm-dd']))
+        && (!('theme' in settings) || (settings.theme is string && settings.theme in ['dark', 'light']))
+        && (!('accentPreset' in settings) || (settings.accentPreset is string && settings.accentPreset in ['electric-blue', 'black-contrast', 'ice-white']))
+        && (!('textSize' in settings) || (settings.textSize is string && settings.textSize in ['small', 'normal', 'large']))
+        && (!('layoutDensity' in settings) || (settings.layoutDensity is string && settings.layoutDensity in ['compact', 'comfortable']))
+        && (!('animationsEnabled' in settings) || settings.animationsEnabled is bool)
+        && (!('footballScope' in settings) || (settings.footballScope is string && settings.footballScope in ['all', 'men', 'women']))
+        && (!('favoriteNationalTeamIds' in settings) || isValidStringList(settings.favoriteNationalTeamIds, 60, 40))
+        && (!('tvCountryCode' in settings) || (settings.tvCountryCode is string && settings.tvCountryCode.size() <= 8))
+        && (!('favoriteTvChannels' in settings) || isValidStringList(settings.favoriteTvChannels, 40, 80))
+        && (!('favoriteTvPlatforms' in settings) || isValidStringList(settings.favoriteTvPlatforms, 20, 60))
+        && (!('cookieConsent' in settings) || (settings.cookieConsent is string && settings.cookieConsent in ['all', 'essential', 'custom']))
+        && (!('analyticsConsent' in settings) || settings.analyticsConsent is bool)
+        && (!('dataSaver' in settings) || settings.dataSaver is bool)
+        && (!('performanceMode' in settings) || (settings.performanceMode is string && settings.performanceMode in ['balanced', 'turbo', 'eco']));
+    }
+
+    // Validación de esquema sincronizada 1:1 con firebase-blueprint.json
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'provider',
+          'favoriteMatchIds',
+          'favoriteTeamIds',
+          'favoriteLeagueIds',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'fullName',
+          'username',
+          'email',
+          'emailVerifiedCode',
+          'photoURL',
+          'provider',
+          'favoriteMatchIds',
+          'favoriteTeamIds',
+          'favoriteLeagueIds',
+          'favoritePlayerIds',
+          'favoritePlayerNames',
+          'notificationPrefs',
+          'appSettings',
+          'pinEnabled',
+          'pinHash',
+          'pinSalt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 100
+        && (!('fullName' in data) || (data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 100))
+        && (!('username' in data) || (data.username is string && data.username.size() >= 3 && data.username.size() <= 30 && data.username.matches('^[a-zA-Z0-9._-]+$')))
+        && (!('email' in data) || (data.email is string && data.email.size() <= 180))
+        && (!('emailVerifiedCode' in data) || data.emailVerifiedCode is bool)
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && isValidProvider(data.provider)
+        && isValidIntList(data.favoriteMatchIds, 150)
+        && isValidIntList(data.favoriteTeamIds, 150)
+        && isValidIntList(data.favoriteLeagueIds, 100)
+        && (!('favoritePlayerIds' in data) || isValidIntList(data.favoritePlayerIds, 150))
+        && (!('favoritePlayerNames' in data) || isValidStringList(data.favoritePlayerNames, 150, 80))
+        && (!('notificationPrefs' in data) || isValidNotificationPrefs(data.notificationPrefs))
+        && (!('appSettings' in data) || isValidAppSettings(data.appSettings))
+        && (!('pinEnabled' in data) || data.pinEnabled is bool)
+        && (!('pinHash' in data) || (data.pinHash is string && data.pinHash.size() == 64 && data.pinHash.matches('^[a-f0-9]+$')))
+        && (!('pinSalt' in data) || (data.pinSalt is string && data.pinSalt.size() >= 16 && data.pinSalt.size() <= 64 && data.pinSalt.matches('^[a-f0-9]+$')))
+        && (!('pinEnabled' in data) || !data.pinEnabled || ('pinHash' in data && 'pinSalt' in data))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPushDevice(data) {
+      return data.keys().hasAll([
+          'deviceId',
+          'uid',
+          'platform',
+          'enabled',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'deviceId',
+          'uid',
+          'platform',
+          'fcmToken',
+          'endpoint',
+          'enabled',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.deviceId)
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.platform is string
+        && data.platform.size() <= 16
+        && data.platform in ['android', 'ios', 'desktop', 'other']
+        && (!('fcmToken' in data) || (data.fcmToken is string && data.fcmToken.size() <= 512))
+        && (!('endpoint' in data) || (data.endpoint is string && data.endpoint.size() <= 1024))
+        && data.enabled is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRole(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'grantedBy', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'grantedBy', 'createdAt'])
+        && isValidId(data.uid)
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 180
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 100
+        && isValidId(data.grantedBy)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidNewsArticle(data) {
+      return data.keys().hasAll([
+          'id',
+          'title',
+          'summary',
+          'content',
+          'category',
+          'authorName',
+          'authorUid',
+          'published',
+          'featured',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'title',
+          'summary',
+          'content',
+          'category',
+          'imageUrl',
+          'authorName',
+          'authorUid',
+          'published',
+          'featured',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 160
+        && data.summary is string && data.summary.size() >= 5 && data.summary.size() <= 500
+        && data.content is string && data.content.size() >= 5 && data.content.size() <= 4000
+        && data.category is string && data.category.size() <= 32
+        && data.category in [
+          'LaLiga',
+          'Champions',
+          'Fichajes',
+          'Internacional',
+          'Análisis',
+          'Mercado de transferencias',
+          'Clubes',
+          'Selecciones',
+          'Marruecos',
+          'Comunicados oficiales',
+          'Fútbol femenino'
+        ]
+        && (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 500))
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 100
+        && isValidId(data.authorUid)
+        && data.published is bool
+        && data.featured is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidManagedTeam(data) {
+      return data.keys().hasAll([
+          'teamId',
+          'name',
+          'shortCode',
+          'country',
+          'leagueName',
+          'featured',
+          'publicVisible',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'teamId',
+          'name',
+          'shortCode',
+          'country',
+          'leagueName',
+          'logoUrl',
+          'featured',
+          'publicVisible',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.teamId is int && data.teamId > 0
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.shortCode is string && data.shortCode.size() >= 2 && data.shortCode.size() <= 10
+        && data.country is string && data.country.size() >= 2 && data.country.size() <= 60
+        && data.leagueName is string && data.leagueName.size() >= 2 && data.leagueName.size() <= 100
+        && (!('logoUrl' in data) || (data.logoUrl is string && data.logoUrl.size() <= 500))
+        && data.featured is bool
+        && data.publicVisible is bool
+        && isValidId(data.updatedBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidManagedLeague(data) {
+      return data.keys().hasAll([
+          'leagueId',
+          'name',
+          'country',
+          'priority',
+          'featured',
+          'publicVisible',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'leagueId',
+          'name',
+          'country',
+          'priority',
+          'logoUrl',
+          'featured',
+          'publicVisible',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.leagueId is int && data.leagueId > 0
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.country is string && data.country.size() >= 2 && data.country.size() <= 60
+        && data.priority is int && data.priority >= 0 && data.priority <= 1000
+        && (!('logoUrl' in data) || (data.logoUrl is string && data.logoUrl.size() <= 500))
+        && data.featured is bool
+        && data.publicVisible is bool
+        && isValidId(data.updatedBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSiteContent(data) {
+      return data.keys().hasAll([
+          'docId',
+          'bannerTitle',
+          'bannerMessage',
+          'bannerActive',
+          'spotlightText',
+          'publicVisible',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'docId',
+          'bannerTitle',
+          'bannerMessage',
+          'bannerActive',
+          'spotlightText',
+          'publicVisible',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.docId)
+        && data.bannerTitle is string && data.bannerTitle.size() <= 140
+        && data.bannerMessage is string && data.bannerMessage.size() <= 400
+        && data.bannerActive is bool
+        && data.spotlightText is string && data.spotlightText.size() <= 300
+        && data.publicVisible is bool
+        && isValidId(data.updatedBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCustomTournament(data) {
+      return data.keys().hasAll([
+          'id',
+          'name',
+          'country',
+          'season',
+          'teamNames',
+          'publicVisible',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'name',
+          'country',
+          'season',
+          'description',
+          'teamNames',
+          'publicVisible',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.country is string && data.country.size() >= 2 && data.country.size() <= 60
+        && data.season is string && data.season.size() >= 2 && data.season.size() <= 32
+        && (!('description' in data) || (data.description is string && data.description.size() <= 400))
+        && data.teamNames is list
+        && data.teamNames.size() >= 2
+        && data.teamNames.size() <= 24
+        && data.teamNames[0] is string && data.teamNames[0].size() >= 1 && data.teamNames[0].size() <= 60
+        && data.publicVisible is bool
+        && isValidId(data.updatedBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCustomTournamentMatch(data) {
+      return data.keys().hasAll([
+          'id',
+          'tournamentId',
+          'matchday',
+          'homeTeam',
+          'awayTeam',
+          'homeGoals',
+          'awayGoals',
+          'played',
+          'publicVisible',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'tournamentId',
+          'matchday',
+          'homeTeam',
+          'awayTeam',
+          'homeGoals',
+          'awayGoals',
+          'played',
+          'publicVisible',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.tournamentId)
+        && data.matchday is int && data.matchday >= 1 && data.matchday <= 99
+        && data.homeTeam is string && data.homeTeam.size() >= 1 && data.homeTeam.size() <= 60
+        && data.awayTeam is string && data.awayTeam.size() >= 1 && data.awayTeam.size() <= 60
+        && data.homeTeam != data.awayTeam
+        && data.homeGoals is int && data.homeGoals >= 0 && data.homeGoals <= 99
+        && data.awayGoals is int && data.awayGoals >= 0 && data.awayGoals <= 99
+        && data.played is bool
+        && data.publicVisible is bool
+        && isValidId(data.updatedBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSavedSimulation(data) {
+      return data.keys().hasAll([
+          'id',
+          'uid',
+          'title',
+          'teamNames',
+          'tieBreakerMode',
+          'matchesCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'uid',
+          'title',
+          'teamNames',
+          'tieBreakerMode',
+          'matchesCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 120
+        && data.teamNames is list
+        && data.teamNames.size() >= 2
+        && data.teamNames.size() <= 24
+        && data.teamNames[0] is string && data.teamNames[0].size() >= 1 && data.teamNames[0].size() <= 60
+        && data.tieBreakerMode is string && data.tieBreakerMode.size() <= 24
+        && data.tieBreakerMode in ['standard', 'head_to_head']
+        && data.matchesCount is int && data.matchesCount >= 0 && data.matchesCount <= 600
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSavedSimulationMatch(data) {
+      return data.keys().hasAll([
+          'id',
+          'tableId',
+          'uid',
+          'matchday',
+          'homeTeam',
+          'awayTeam',
+          'homeGoals',
+          'awayGoals',
+          'played',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'tableId',
+          'uid',
+          'matchday',
+          'homeTeam',
+          'awayTeam',
+          'homeGoals',
+          'awayGoals',
+          'played',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.tableId)
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.matchday is int && data.matchday >= 1 && data.matchday <= 99
+        && data.homeTeam is string && data.homeTeam.size() >= 1 && data.homeTeam.size() <= 60
+        && data.awayTeam is string && data.awayTeam.size() >= 1 && data.awayTeam.size() <= 60
+        && data.homeTeam != data.awayTeam
+        && data.homeGoals is int && data.homeGoals >= 0 && data.homeGoals <= 99
+        && data.awayGoals is int && data.awayGoals >= 0 && data.awayGoals <= 99
+        && data.played is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCommunityPost(data) {
+      return data.keys().hasAll([
+          'id',
+          'uid',
+          'authorName',
+          'topic',
+          'message',
+          'publicVisible',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'uid',
+          'authorName',
+          'authorPhoto',
+          'topic',
+          'matchLabel',
+          'message',
+          'publicVisible',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 100
+        && (!('authorPhoto' in data) || (data.authorPhoto is string && data.authorPhoto.size() <= 500))
+        && data.topic is string && data.topic.size() <= 32
+        && data.topic in ['Debate', 'Partido', 'Fichajes', 'Táctica', 'Comunidad']
+        && (!('matchLabel' in data) || (data.matchLabel is string && data.matchLabel.size() <= 120))
+        && data.message is string && data.message.size() >= 3 && data.message.size() <= 800
+        && data.publicVisible is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Colección privada de perfiles, favoritos y preferencias de usuario
+    match /users/{userId} {
+      allow list: if isBootstrappedAdmin();
+
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'favoriteMatchIds',
+            'favoriteTeamIds',
+            'favoriteLeagueIds',
+            'favoritePlayerIds',
+            'favoritePlayerNames',
+            'updatedAt'
+          ])
+          ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'notificationPrefs',
+            'updatedAt'
+          ])
+          ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'appSettings',
+            'updatedAt'
+          ])
+          ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName',
+            'fullName',
+            'username',
+            'email',
+            'emailVerifiedCode',
+            'photoURL',
+            'provider',
+            'updatedAt'
+          ])
+          ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName',
+            'fullName',
+            'username',
+            'email',
+            'emailVerifiedCode',
+            'photoURL',
+            'provider',
+            'favoriteMatchIds',
+            'favoriteTeamIds',
+            'favoriteLeagueIds',
+            'favoritePlayerIds',
+            'favoritePlayerNames',
+            'updatedAt'
+          ])
+          ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'pinEnabled',
+            'pinHash',
+            'pinSalt',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      // Subcolección privada de dispositivos Push / FCM del usuario (Master Gate)
+      match /pushDevices/{deviceId} {
+        allow list: if isOwner(userId) && existing().uid == request.auth.uid;
+
+        allow get: if isValidId(deviceId) && isOwner(userId);
+
+        allow create: if isValidId(deviceId)
+          && isOwner(userId)
+          && isValidPushDevice(incoming())
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && incoming().deviceId == deviceId
+          && incoming().uid == userId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isValidId(deviceId)
+          && isOwner(userId)
+          && isValidPushDevice(incoming())
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && incoming().deviceId == existing().deviceId
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'platform',
+            'fcmToken',
+            'endpoint',
+            'enabled',
+            'updatedAt'
+          ]);
+
+        allow delete: if isValidId(deviceId) && isOwner(userId);
+      }
+
+      // Subcolección privada de simulaciones de tabla guardadas por el propietario
+      match /saved_tables/{tableId} {
+        allow list: if isOwner(userId) && existing().uid == request.auth.uid;
+        allow get: if isValidId(tableId) && isOwner(userId);
+
+        allow create: if isValidId(tableId)
+          && isOwner(userId)
+          && isValidSavedSimulation(incoming())
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && incoming().id == tableId
+          && incoming().uid == userId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isValidId(tableId)
+          && isOwner(userId)
+          && isValidSavedSimulation(incoming())
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && incoming().id == existing().id
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title',
+            'teamNames',
+            'tieBreakerMode',
+            'matchesCount',
+            'updatedAt'
+          ]);
+
+        allow delete: if isValidId(tableId) && isOwner(userId);
+
+        match /matches/{matchId} {
+          allow list: if isOwner(userId) && existing().uid == request.auth.uid;
+          allow get: if isValidId(tableId)
+            && isValidId(matchId)
+            && isOwner(userId)
+            && exists(/databases/$(database)/documents/users/$(userId)/saved_tables/$(tableId));
+
+          allow create: if isValidId(tableId)
+            && isValidId(matchId)
+            && isOwner(userId)
+            && isValidSavedSimulationMatch(incoming())
+            && (
+              exists(/databases/$(database)/documents/users/$(userId)/saved_tables/$(tableId))
+              || existsAfter(/databases/$(database)/documents/users/$(userId)/saved_tables/$(tableId))
+            )
+            && incoming().id == matchId
+            && incoming().tableId == tableId
+            && incoming().uid == userId
+            && incoming().createdAt == request.time
+            && incoming().updatedAt == request.time;
+
+          allow update: if isValidId(tableId)
+            && isValidId(matchId)
+            && isOwner(userId)
+            && isValidSavedSimulationMatch(incoming())
+            && exists(/databases/$(database)/documents/users/$(userId)/saved_tables/$(tableId))
+            && incoming().id == existing().id
+            && incoming().tableId == existing().tableId
+            && incoming().uid == existing().uid
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'matchday',
+              'homeTeam',
+              'awayTeam',
+              'homeGoals',
+              'awayGoals',
+              'played',
+              'updatedAt'
+            ]);
+
+          allow delete: if isValidId(tableId) && isValidId(matchId) && isOwner(userId);
+        }
+      }
+    }
+
+    // Roles de administración
+    match /admins/{adminUid} {
+      allow list: if isBootstrappedAdmin();
+      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow create: if isValidId(adminUid)
+        && isBootstrappedAdmin()
+        && isValidAdminRole(incoming())
+        && incoming().uid == adminUid
+        && incoming().grantedBy == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(adminUid) && isBootstrappedAdmin();
+    }
+
+    // Noticias editoriales HYMKOORA
+    match /news/{newsId} {
+      allow list: if existing().published == true || isBootstrappedAdmin();
+      allow get: if isValidId(newsId) && (existing().published == true || isAdmin());
+
+      allow create: if isValidId(newsId)
+        && isAdmin()
+        && isValidNewsArticle(incoming())
+        && incoming().id == newsId
+        && incoming().authorUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(newsId)
+        && isAdmin()
+        && isValidNewsArticle(incoming())
+        && incoming().id == existing().id
+        && incoming().authorUid == existing().authorUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'summary',
+          'content',
+          'category',
+          'imageUrl',
+          'published',
+          'featured',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(newsId) && isAdmin();
+    }
+
+    // Equipos destacados / personalizados
+    match /admin_teams/{teamId} {
+      allow list: if existing().publicVisible == true || isBootstrappedAdmin();
+      allow get: if isValidId(teamId) && (existing().publicVisible == true || isAdmin());
+
+      allow create: if isValidId(teamId)
+        && isAdmin()
+        && isValidManagedTeam(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(teamId)
+        && isAdmin()
+        && isValidManagedTeam(incoming())
+        && incoming().teamId == existing().teamId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'shortCode',
+          'country',
+          'leagueName',
+          'logoUrl',
+          'featured',
+          'publicVisible',
+          'updatedBy',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(teamId) && isAdmin();
+    }
+
+    // Competiciones gestionadas por administración
+    match /admin_leagues/{leagueId} {
+      allow list: if existing().publicVisible == true || isBootstrappedAdmin();
+      allow get: if isValidId(leagueId) && (existing().publicVisible == true || isAdmin());
+
+      allow create: if isValidId(leagueId)
+        && isAdmin()
+        && isValidManagedLeague(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(leagueId)
+        && isAdmin()
+        && isValidManagedLeague(incoming())
+        && incoming().leagueId == existing().leagueId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'country',
+          'priority',
+          'logoUrl',
+          'featured',
+          'publicVisible',
+          'updatedBy',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(leagueId) && isAdmin();
+    }
+
+    // Contenido editable global
+    match /site_content/{docId} {
+      allow list: if existing().publicVisible == true || isBootstrappedAdmin();
+      allow get: if isValidId(docId) && (existing().publicVisible == true || isAdmin());
+
+      allow create: if isValidId(docId)
+        && isAdmin()
+        && isValidSiteContent(incoming())
+        && incoming().docId == docId
+        && incoming().updatedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(docId)
+        && isAdmin()
+        && isValidSiteContent(incoming())
+        && incoming().docId == existing().docId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'bannerTitle',
+          'bannerMessage',
+          'bannerActive',
+          'spotlightText',
+          'publicVisible',
+          'updatedBy',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(docId) && isAdmin();
+    }
+
+    // Torneos personalizados y sus partidos para la Calculadora de Tabla HYMKOORA
+    match /custom_tournaments/{tournamentId} {
+      allow list: if existing().publicVisible == true || isBootstrappedAdmin();
+      allow get: if isValidId(tournamentId) && (existing().publicVisible == true || isAdmin());
+
+      allow create: if isValidId(tournamentId)
+        && isAdmin()
+        && isValidCustomTournament(incoming())
+        && incoming().id == tournamentId
+        && incoming().updatedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(tournamentId)
+        && isAdmin()
+        && isValidCustomTournament(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'country',
+          'season',
+          'description',
+          'teamNames',
+          'publicVisible',
+          'updatedBy',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(tournamentId) && isAdmin();
+
+      match /matches/{matchId} {
+        allow list: if existing().publicVisible == true || isBootstrappedAdmin();
+        allow get: if isValidId(tournamentId)
+          && isValidId(matchId)
+          && exists(/databases/$(database)/documents/custom_tournaments/$(tournamentId))
+          && (existing().publicVisible == true || isAdmin());
+
+        allow create: if isValidId(tournamentId)
+          && isValidId(matchId)
+          && isAdmin()
+          && isValidCustomTournamentMatch(incoming())
+          && exists(/databases/$(database)/documents/custom_tournaments/$(tournamentId))
+          && incoming().id == matchId
+          && incoming().tournamentId == tournamentId
+          && incoming().updatedBy == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isValidId(tournamentId)
+          && isValidId(matchId)
+          && isAdmin()
+          && isValidCustomTournamentMatch(incoming())
+          && exists(/databases/$(database)/documents/custom_tournaments/$(tournamentId))
+          && incoming().id == existing().id
+          && incoming().tournamentId == existing().tournamentId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedBy == request.auth.uid
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'matchday',
+            'homeTeam',
+            'awayTeam',
+            'homeGoals',
+            'awayGoals',
+            'played',
+            'publicVisible',
+            'updatedBy',
+            'updatedAt'
+          ]);
+
+        allow delete: if isValidId(tournamentId) && isAdmin();
+      }
+    }
+
+    // Muro público de la comunidad de aficionados HYMKOORA
+    match /community_posts/{postId} {
+      allow list: if existing().publicVisible == true || isBootstrappedAdmin();
+      allow get: if isValidId(postId) && (existing().publicVisible == true || isOwner(existing().uid) || isAdmin());
+
+      allow create: if isValidId(postId)
+        && isSignedIn()
+        && request.auth.token.email_verified == true
+        && isValidCommunityPost(incoming())
+        && incoming().id == postId
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(postId)
+        && isOwner(existing().uid)
+        && request.auth.token.email_verified == true
+        && isValidCommunityPost(incoming())
+        && incoming().id == existing().id
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'topic',
+          'matchLabel',
+          'message',
+          'publicVisible',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(postId) && (isOwner(existing().uid) || isAdmin());
+    }
+  }
+}
